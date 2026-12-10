@@ -1,0 +1,10 @@
+# Vendor software, drivers and manuals: never commit
+do_not_commit/
+
+/target/
+/build/
+frontend/build/
+*.bin
+*.bmp
+*.csv
+!docs/**/*.csv

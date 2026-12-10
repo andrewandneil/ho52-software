@@ -1,0 +1,4 @@
+# Hanmatek HO52 / Owon HDS200-series oscilloscopes (Owon USB ID 5345:1234).
+# Must sort before 73-seat-late.rules, which turns the uaccess tag into an ACL.
+# Grants the logged-in desktop user access via systemd-logind (uaccess).
+SUBSYSTEM=="usb", ATTR{idVendor}=="5345", ATTR{idProduct}=="1234", MODE="0660", TAG+="uaccess"

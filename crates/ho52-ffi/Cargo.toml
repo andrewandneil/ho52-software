@@ -1,0 +1,14 @@
+[package]
+name = "ho52-ffi"
+description = "C ABI over the ho52 driver, used by the Qt frontend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "ho52_ffi"
+crate-type = ["staticlib", "cdylib"]
+
+[dependencies]
+ho52.workspace = true
+serde_json.workspace = true

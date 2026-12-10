@@ -1,0 +1,16 @@
+[package]
+name = "ho52-cli"
+description = "Command-line control of the Hanmatek HO52 / Owon HDS200 oscilloscope, built for scripts and AI agents"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "ho52"
+path = "src/main.rs"
+
+[dependencies]
+ho52.workspace = true
+clap = { version = "4", features = ["derive"] }
+serde.workspace = true
+serde_json.workspace = true
