@@ -65,6 +65,13 @@ the trigger, shifted by `HOFFSET` divisions:
 `dt = SCALE * 12 / DATALEN`, `t0 = -(6 + HOFFSET) * SCALE`. This still needs
 checking against a signal of known frequency.
 
+## USB mass storage mode
+
+The scope's USB setting can be switched from HID to MSC on the device. It then
+re-enumerates as `28e9:0285` (GigaDevice) with an 8 MB FAT volume holding
+`SYSTEM/S1.BIN` (saved setup) and `SYSTEM/TABLE.BIN` (system configuration).
+No SCPI control is possible in this mode.
+
 ## Other commands
 
 Text queries verified on the HO52: `*IDN?`, `:MODEL?`, `:CH1:SCALe?`,
@@ -83,7 +90,9 @@ Found in Owon's software but not yet tested here:
 
 ### Not working on firmware V8.6.4
 
-* `:DATA:WAVE:SCREEN:BMP?` (screenshot): no reply, even after 30 s.
+* `:DATA:WAVE:SCREEN:BMP?` (screenshot): no reply, even after 30 s, whether running or
+  stopped. It is the only screenshot command in Owon's software. `ho52 render` draws the
+  waveform data instead.
 * `:DATA:WAVE:DEPMEM:HEAD?` (deep memory): no reply.
 * `:MEASure:CH1:FREQuency?`, `:DMM:MEAS?`: no reply (the multimeter may need to
   be in meter mode first).

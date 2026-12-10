@@ -9,7 +9,7 @@
 //! (`SAMPLE.DATALEN` of them): an 8-bit ADC code, 0 at screen centre, with
 //! one vertical division spanning [`POINTS_PER_DIV`] codes.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::error::Result;
@@ -19,7 +19,7 @@ pub const POINTS_PER_DIV: f64 = 25.0;
 /// Horizontal divisions on screen.
 pub const HORIZONTAL_DIVS: f64 = 12.0;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct Header(pub Value);
 
@@ -49,6 +49,17 @@ impl Header {
         self.channels()
             .into_iter()
             .find(|c| str_of(c, "NAME").is_some_and(|n| n.eq_ignore_ascii_case(name)))
+    }
+
+    /// A string field by case-insensitive key path, e.g.
+    /// `["Trig", "Items", "Level"]`.
+    pub fn text(&self, path: &[&str]) -> Option<String> {
+        let (last, parents) = path.split_last()?;
+        let mut v = &self.0;
+        for k in parents {
+            v = get(v, k)?;
+        }
+        str_of(v, last)
     }
 
     /// Seconds per horizontal division, from `TIMEBASE.SCALE`.
@@ -121,7 +132,7 @@ pub fn decode_samples(raw: &[u8]) -> Vec<i16> {
     raw.iter().map(|&b| b as i8 as i16).collect()
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Channel {
     pub name: String,
     /// Volts per division, after the probe factor.
@@ -139,7 +150,7 @@ pub struct Channel {
     pub volts: Option<Vec<f64>>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Capture {
     pub header: Header,
     /// Seconds between samples, when the header gives a usable timebase.

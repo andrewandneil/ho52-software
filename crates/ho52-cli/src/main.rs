@@ -59,7 +59,22 @@ enum Cmd {
     },
     /// Capture and print per-channel statistics only (small output, good for agents).
     Measure,
-    /// Save the scope's screen as a BMP file.
+    /// Capture and draw the waveform to a PNG (the scope cannot send its own screen).
+    Render {
+        #[arg(short, long, default_value = "ho52.png")]
+        out: PathBuf,
+        /// Draw a capture saved earlier with `ho52 capture -o FILE.json` instead of capturing.
+        #[arg(long)]
+        from: Option<PathBuf>,
+        #[arg(long, default_value_t = 1200)]
+        width: u32,
+        #[arg(long, default_value_t = 720)]
+        height: u32,
+        /// Caption for the top-right corner.
+        #[arg(long)]
+        title: Option<String>,
+    },
+    /// Save the scope's screen as a BMP file (firmware V8.6.4 never answers this).
     Screenshot {
         #[arg(short, long, default_value = "ho52-screen.bmp")]
         out: PathBuf,
@@ -103,6 +118,11 @@ fn run(cli: Cli) -> Result<Option<Value>, String> {
     let e = |e: ho52::Error| e.to_string();
     if let Cmd::List = cli.cmd {
         return Ok(Some(json!({"ok": true, "devices": ho52::list().map_err(e)?})));
+    }
+    if let Cmd::Render { from: Some(path), out, width, height, title } = &cli.cmd {
+        let text = std::fs::read_to_string(path).map_err(|x| format!("{}: {x}", path.display()))?;
+        let cap: Capture = serde_json::from_str(&text).map_err(|x| format!("{}: {x}", path.display()))?;
+        return render_to(&cap, out, *width, *height, title.clone()).map(Some);
     }
     let mut s = Scope::open(cli.serial.as_deref()).map_err(e)?;
     s.set_timeout(Duration::from_millis(cli.timeout_ms));
@@ -157,6 +177,10 @@ fn run(cli: Cli) -> Result<Option<Value>, String> {
             let cap = s.capture().map_err(e)?;
             json!({"ok": true, "dt": cap.dt, "channels": stats(&cap)})
         }
+        Cmd::Render { out, width, height, title, .. } => {
+            let cap = s.capture().map_err(e)?;
+            render_to(&cap, &out, width, height, title)?
+        }
         Cmd::Screenshot { out } => {
             let bmp = s.screenshot().map_err(e)?;
             std::fs::write(&out, &bmp).map_err(|x| x.to_string())?;
@@ -167,6 +191,12 @@ fn run(cli: Cli) -> Result<Option<Value>, String> {
         Cmd::Auto => s.autoset().map(|_| json!({"ok": true})).map_err(e)?,
     };
     Ok(Some(v))
+}
+
+fn render_to(cap: &Capture, out: &PathBuf, width: u32, height: u32, title: Option<String>) -> Result<Value, String> {
+    let png = ho52::render_png(cap, &ho52::RenderOptions { width, height, title }).map_err(|x| x.to_string())?;
+    std::fs::write(out, &png).map_err(|x| format!("{}: {x}", out.display()))?;
+    Ok(json!({"ok": true, "file": out, "bytes": png.len(), "channels": stats(cap)}))
 }
 
 fn stats(cap: &Capture) -> Vec<Value> {

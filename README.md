@@ -41,11 +41,12 @@ cargo build --release
 | `ho52 info` | `*IDN?` and model |
 | `ho52 measure` | Capture, then print per-channel min/max/Vpp/mean/RMS and a clipping flag |
 | `ho52 capture [--format json\|csv] [-o FILE] [--no-raw]` | Full on-screen waveform of every enabled channel |
+| `ho52 render [-o FILE.png] [--from CAPTURE.json] [--title T] [--width W --height H]` | Draw the waveform to a PNG, with graticule, traces, settings and measurements. Prints the same stats as `measure` |
 | `ho52 header` | Raw waveform header: timebase, channel settings, trigger |
 | `ho52 query 'CMD?'` | Any SCPI query, text reply |
 | `ho52 send 'CMD' ...` | SCPI commands with no reply |
 | `ho52 run` / `stop` / `auto` | Acquisition control |
-| `ho52 screenshot -o FILE.bmp` | Screen as BMP (not answered by firmware V8.6.4) |
+| `ho52 screenshot -o FILE.bmp` | The scope's own screen as BMP. Firmware V8.6.4 never answers it: use `render` |
 
 Global options: `--serial S`, `--timeout-ms N`, `--pretty`.
 
@@ -55,7 +56,9 @@ Global options: `--serial S`, `--timeout-ms N`, `--pretty`.
   `"ok": false` plus `"error"` and a non-zero exit code. Exceptions:
   `capture --format csv` without `-o`, and `capture` JSON without `-o`, which
   print the data itself.
-* Start with `ho52 measure`: it is small. Use `capture --no-raw` or
+* Start with `ho52 measure`: it is small. To *look* at the signal, run
+  `ho52 render -o /tmp/scope.png` and open the image; its JSON output carries
+  the same numbers. Use `capture --no-raw` or
   `capture --format csv -o file.csv` when you need the samples.
 * If `"clipped": true`, the trace runs off screen: increase the volts/div
   (`ho52 send ':CH1:SCALe 5V'`) and measure again.
