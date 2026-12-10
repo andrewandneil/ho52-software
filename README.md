@@ -10,7 +10,7 @@ work too.
   driven by scripts and AI agents.
 * `crates/ho52-ffi`: C API (`include/ho52.h`) over the driver.
 * `frontend/`: Qt 6 desktop app with live waveform view, measurements, SCPI
-  console and CSV export.
+  console, CSV export and PNG screenshots (drawn by the driver's renderer).
 * `docs/PROTOCOL.md`: the reverse-engineered USB protocol, with what has and
   has not been verified on hardware.
 

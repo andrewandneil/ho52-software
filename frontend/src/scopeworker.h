@@ -29,7 +29,7 @@ signals:
     void connected(const QString &idn);
     void disconnected();
     void captured(const QJsonObject &capture);
-    void screenshotReady(const QByteArray &bmp);
+    void screenshotReady(const QByteArray &png);
     void reply(const QString &cmd, const QString &text);
     void error(const QString &message);
 

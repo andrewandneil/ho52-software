@@ -50,6 +50,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), m_worker(new Scop
     QAction *autoset = tb->addAction(tr("Auto"));
     tb->addSeparator();
     QAction *shot = tb->addAction(tr("Screenshot…"));
+    shot->setToolTip(tr("Capture now and save it as a PNG"));
     QAction *csv = tb->addAction(tr("Save CSV…"));
     m_needsScope = {single, m_live, run, stop, autoset, shot};
 
@@ -198,12 +199,13 @@ void MainWindow::onCaptured(const QJsonObject &cap) {
     m_measure->setText(html.isEmpty() ? tr("No enabled channels") : html);
 }
 
-void MainWindow::onScreenshot(const QByteArray &bmp) {
-    const QString def = QDateTime::currentDateTime().toString("'ho52-'yyyyMMdd-HHmmss'.bmp'");
-    const QString path = QFileDialog::getSaveFileName(this, tr("Save screenshot"), def, tr("Bitmap (*.bmp)"));
+void MainWindow::onScreenshot(const QByteArray &png) {
+    const QString def = QDateTime::currentDateTime().toString("'ho52-'yyyyMMdd-HHmmss'.png'");
+    QString path = QFileDialog::getSaveFileName(this, tr("Save screenshot"), def, tr("PNG image (*.png)"));
     if (path.isEmpty()) return;
+    if (!path.endsWith(".png", Qt::CaseInsensitive)) path += ".png";
     QFile f(path);
-    if (!f.open(QIODevice::WriteOnly) || f.write(bmp) != bmp.size()) {
+    if (!f.open(QIODevice::WriteOnly) || f.write(png) != png.size()) {
         QMessageBox::warning(this, tr("Screenshot"), tr("Could not write %1").arg(path));
         return;
     }

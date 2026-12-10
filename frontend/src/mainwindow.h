@@ -30,7 +30,7 @@ signals:
 
 private:
     void onCaptured(const QJsonObject &cap);
-    void onScreenshot(const QByteArray &bmp);
+    void onScreenshot(const QByteArray &png);
     void submitConsole();
     void saveCsv();
     void log(const QString &line);

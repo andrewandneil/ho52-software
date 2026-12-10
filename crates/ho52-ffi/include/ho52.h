@@ -25,7 +25,13 @@ void ho52_set_timeout_ms(Ho52Scope *s, uint32_t ms);
 int ho52_send(Ho52Scope *s, const char *cmd, char **err);
 char *ho52_query(Ho52Scope *s, const char *cmd, char **err);
 char *ho52_capture_json(Ho52Scope *s, char **err);
+/* The scope's own screen as BMP. Firmware V8.6.4 never answers this. */
 uint8_t *ho52_screenshot(Ho52Scope *s, size_t *len, char **err);
+
+/* Draw a capture (JSON from ho52_capture_json) as a PNG; title may be NULL.
+ * Free the result with ho52_free_bytes(). Needs no scope. */
+uint8_t *ho52_render_png(const char *capture_json, uint32_t width, uint32_t height,
+                         const char *title, size_t *len, char **err);
 
 void ho52_free_bytes(uint8_t *p, size_t len);
 void ho52_free_string(char *p);

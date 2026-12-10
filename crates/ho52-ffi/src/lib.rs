@@ -114,6 +114,29 @@ pub unsafe extern "C" fn ho52_screenshot(s: *mut Ho52Scope, len: *mut usize, err
     })
 }
 
+/// Render a capture (the JSON from `ho52_capture_json`) to PNG bytes; free
+/// with `ho52_free_bytes(ptr, len)`. `title` may be NULL.
+#[no_mangle]
+pub unsafe extern "C" fn ho52_render_png(
+    capture_json: *const c_char,
+    width: u32,
+    height: u32,
+    title: *const c_char,
+    len: *mut usize,
+    err: *mut *mut c_char,
+) -> *mut u8 {
+    guard(err, ptr::null_mut(), || {
+        let text = in_str(capture_json).ok_or("bad capture JSON string")?;
+        let cap: ho52::Capture = serde_json::from_str(text).map_err(|e| format!("capture JSON: {e}"))?;
+        let opt = ho52::RenderOptions { width, height, title: in_str(title).map(str::to_owned) };
+        let png = ho52::render_png(&cap, &opt).map_err(|e| e.to_string())?.into_boxed_slice();
+        if !len.is_null() {
+            *len = png.len();
+        }
+        Ok(Box::into_raw(png) as *mut u8)
+    })
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn ho52_free_bytes(p: *mut u8, len: usize) {
     if !p.is_null() {
